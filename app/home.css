@@ -1,0 +1,16 @@
+.globe{position:absolute;inset:0;border-radius:50%;background:var(--tex) repeat-x 0 0/200% 200%;animation:turn 30s linear infinite;box-shadow:0 0 22px #9fc4ff66;transition:scale .25s cubic-bezier(.22,1,.36,1)}
+.globe::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 28%,#ffffff88,transparent 28%);box-shadow:inset -18px -14px 26px #050718e6,inset 4px 4px 10px #fff5}
+@keyframes turn{to{background-position:-200% 0}}
+.world:hover .globe,.world:focus-visible .globe{scale:1.12}
+.saturn{position:absolute;left:-32%;top:34%;width:164%;height:32%;border-radius:50%;border:7px double #f3d9a8cc;rotate:-16deg}
+.saturn.front{clip-path:inset(50% 0 0 0)}
+.moon{position:absolute;inset:50% auto auto 50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,#777);animation:moon 7s linear infinite}
+@keyframes moon{from{transform:rotate(0) translateX(58px)}to{transform:rotate(360deg) translateX(58px)}}
+.tag{margin-top:6px;font-family:var(--serif);font-size:28px;line-height:1;text-align:center;white-space:nowrap;text-shadow:0 2px 8px #000}
+.tag small{display:block;font-size:17px;color:#ffd58a}
+.sun{background-size:cover;box-shadow:0 0 40px 10px #ffb34799,0 0 120px 50px #ff6a2a44;animation:breathe 7s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:0 0 60px 18px #ffb347aa,0 0 160px 70px #ff6a2a55}}
+.doodle{position:absolute;font-size:34px;color:#ffe7b8;animation:twinkle 4s ease-in-out infinite}
+.shoot{position:absolute;top:8%;left:110%;width:90px;height:2px;background:linear-gradient(90deg,#fff,transparent);rotate:-18deg;animation:shoot 11s ease-in infinite}
+@keyframes shoot{0%,85%{translate:0 0;opacity:0}88%{opacity:1}100%{translate:-90vw 30vh;opacity:0}}
+h1,h2,h3{font-family:var(--serif);font-weight:400}
