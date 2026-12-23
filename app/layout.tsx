@@ -1,27 +1,23 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Fraunces, Nunito } from "next/font/google";
 import Loader from "@/components/Loader";
+import Space from "@/components/Space";
 import "./globals.css";
+import "./effects.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const serif = Fraunces({ variable: "--serif", subsets: ["latin"] });
+const sans = Nunito({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Perihelion | Priscilla Natallina Gunadi",
-  description: "Student researcher and engineer exploring the sky, the sea and the rules we share.",
+  description: "Student researcher and engineer exploring the sky and the sea.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+    <html lang="en" className={serif.variable}>
+      <body className={`${sans.className} antialiased`}>
+        <Space />
         <Loader />
         {children}
       </body>
