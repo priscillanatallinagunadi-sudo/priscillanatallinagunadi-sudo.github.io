@@ -2,71 +2,50 @@
 import Link from "next/link";
 import { useState } from "react";
 
-const FILM_ID = ""; // put your YouTube video ID between the quotes
+// Add each film's YouTube ID between the quotes
+const reels = [{ title: "My short film (in progress)", id: "" }, { title: "Behind the scenes", id: "" }, { title: "Coming soon", id: "" }];
 
 export default function Cinema() {
-  const [step, setStep] = useState<"ticket" | "seat" | "film">("ticket");
-  const [name, setName] = useState("");
-  const [seat, setSeat] = useState(0);
-  const [open, setOpen] = useState(false);
-
-  const sit = (n: number) => {
-    setSeat(n);
-    setStep("film");
-    setTimeout(() => setOpen(true), 500);
-  };
-
+  const [seat, setSeat] = useState("");
+  const [ticket, setTicket] = useState(false);
+  const [n, setN] = useState(0);
+  const film = reels[n];
+  const turn = (d: number) => setN((n + d + reels.length) % reels.length);
   return (
-    <main className="mx-auto max-w-2xl p-6 text-center">
+    <main className="min-h-dvh overflow-hidden p-4 text-center text-cream" style={{ background: "linear-gradient(90deg,#4a0f14,#160608 18%,#160608 82%,#4a0f14)" }}>
       <Link href="/" className="underline">Back to orbit</Link>
-      <h1 className="mt-6 text-4xl">Cinema</h1>
-
-      {step === "ticket" && (
-        <div className="mt-8 rounded border-2 border-dashed border-signal p-6">
-          <p className="text-signal">ADMIT ONE</p>
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            maxLength={20}
-            placeholder="Your name"
-            aria-label="Your name"
-            className="mt-4 rounded bg-cream p-2 text-navy"
-          />
-          <button onClick={() => setStep("seat")} className="ml-2 rounded bg-signal px-4 py-2 text-navy">
-            Print ticket
-          </button>
-        </div>
-      )}
-
-      {step === "seat" && (
+      <h1 className="my-3 text-4xl">The Perihelion Picture House</h1>
+      {!ticket ? (
+        <button onClick={() => setTicket(true)} className="fly mx-auto mt-10 flex border-y-4 border-double border-[#7a1f2b] bg-[#e9d3a1] text-[#5a161f] shadow-2xl" style={{ fontFamily: "var(--serif)" }}>
+          <span className="border-r-2 border-dashed border-[#7a1f2b] p-4 [writing-mode:vertical-rl]">No. 002026</span>
+          <span className="px-10 py-6"><span className="block">Perihelion Picture House</span><span className="my-2 block text-4xl">ADMIT ONE</span><span className="block">Tear here to enter</span></span>
+          <span className="border-l-2 border-dashed border-[#7a1f2b] p-4 [writing-mode:vertical-rl]">25 cents</span>
+        </button>
+      ) : (
         <>
-          <p className="mt-8">Screen this way ↑ Pick a seat.</p>
-          <div className="mx-auto mt-4 grid max-w-xs grid-cols-6 gap-2">
-            {Array.from({ length: 24 }, (_, i) => (
-              <button key={i} onClick={() => sit(i + 1)} className="rounded-t-lg bg-[#5B6C99] py-2 text-xs hover:bg-signal">
-                {i + 1}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
-
-      {step === "film" && (
-        <>
-          <p className="mt-6">Enjoy the show{name && `, ${name}`}. Seat {seat}.</p>
-          <div className="relative mt-4 aspect-video overflow-hidden bg-black">
-            {FILM_ID ? (
-              <iframe
-                className="h-full w-full"
-                src={`https://www.youtube-nocookie.com/embed/${FILM_ID}`}
-                title="My film"
-                allowFullScreen
-              />
+          <div className={`relative mx-auto aspect-video max-w-2xl rounded bg-[#e8d2a8] text-[#3a1a10] transition-shadow duration-1000 ${seat ? "shadow-[0_0_90px_20px_#ffdca055]" : ""}`}>
+            {seat && film.id ? (
+              <iframe key={film.id} className="h-full w-full" src={`https://www.youtube-nocookie.com/embed/${film.id}`} title={film.title} allowFullScreen />
             ) : (
-              <p className="grid h-full place-content-center">Premiere coming soon</p>
+              <p className="grid h-full place-content-center p-4 text-2xl">{seat ? `${film.title}: the reel is not ready yet` : "Choose your seat"}</p>
             )}
-            <div className={`pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-[#7A1F2B] transition-transform duration-[2000ms] ${open ? "-translate-x-full" : ""}`} />
-            <div className={`pointer-events-none absolute inset-y-0 right-0 w-1/2 bg-[#7A1F2B] transition-transform duration-[2000ms] ${open ? "translate-x-full" : ""}`} />
+          </div>
+          {seat && (
+            <div className="my-3 flex items-center justify-center gap-4">
+              <button onClick={() => turn(-1)} aria-label="Previous film">◀</button>
+              <p>{film.title}, seat {seat}</p>
+              <button onClick={() => turn(1)} aria-label="Next film">▶</button>
+            </div>
+          )}
+          <div className="mx-auto mt-8 max-w-3xl">
+            {[0, 1, 2, 3].map((r) => (
+              <div key={r} className="mt-2 flex justify-center gap-1" style={{ scale: `${0.82 + r * 0.06}` }}>
+                {Array.from({ length: 10 }, (_, i) => {
+                  const id = "ABCD"[r] + (i + 1);
+                  return <button key={id} onClick={() => setSeat(id)} aria-label={`Seat ${id}`} className={`h-10 w-10 rounded-t-2xl border-b-4 border-black text-[10px] ${seat === id ? "bg-signal" : "bg-[#8a1c24]"}`}>{id}</button>;
+                })}
+              </div>
+            ))}
           </div>
         </>
       )}
