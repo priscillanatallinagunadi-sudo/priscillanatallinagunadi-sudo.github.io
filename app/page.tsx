@@ -13,6 +13,7 @@ export default function Home() {
           <Link key={w.slug} href={`/worlds/${w.slug}`} className="underline">{w.name}</Link>
         ))}
         <Link href="/library" className="underline">Library</Link>
+        <Link href="/screening-room" className="underline">Screening Room</Link>
         <Link href="/cv" className="underline">Flight Log</Link>
       </nav>
     </main>
