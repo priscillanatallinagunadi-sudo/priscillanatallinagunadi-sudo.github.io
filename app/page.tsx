@@ -15,6 +15,7 @@ export default function Home() {
         <Link href="/library" className="underline">Library</Link>
         <Link href="/screening-room" className="underline">Screening Room</Link>
         <Link href="/cv" className="underline">Flight Log</Link>
+        <Link href="/listening-deck" className="underline">Listening Deck</Link>
       </nav>
     </main>
   );
