@@ -5,6 +5,7 @@ import Space from "@/components/Space";
 import "./globals.css";
 import "./effects.css";
 import "./home.css";
+import "./extras.css";
 
 const serif = Sue_Ellen_Francisco({ variable: "--serif", weight: "400", subsets: ["latin"] });
 const body = Delius({ weight: "400", subsets: ["latin"] });

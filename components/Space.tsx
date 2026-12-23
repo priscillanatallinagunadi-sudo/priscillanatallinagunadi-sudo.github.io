@@ -1,15 +1,37 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState, type PointerEvent as Press } from "react";
 
-const facts = ["I did ballet as a kid.", "I sleep with my earphones in, listening to music.", "I love space.", "I enjoy baking.", "Want to say hello? Use the contact page."];
-const spots = [["6%","18%"],["91%","24%"],["4%","72%"],["94%","66%"],["46%","94%"]];
+const wins = [
+  "Perfect score, Hong Kong International Science Olympiad, 2026.",
+  "PETA AIR won 1st Place at Gemini AI Camp.",
+  "My cleanup drone removed 15 kg of floating plastic in one run.",
+  "High Honors, Lumiere Essay Contest, 2026.",
+  "Most Outstanding Delegate, SISKG NEJ MUN, 2026.",
+  "1st Place, IGMF Piano, 2021.",
+  "Best Director, IPEKA BSD, 2026.",
+];
+const spots = [["7%","22%"],["92%","28%"],["5%","62%"],["94%","60%"],["30%","7%"],["70%","93%"],["46%","95%"]];
+const lines: Record<string, string> = {
+  "/": "Hi, I’m Pip! Tap a planet, or hunt the seven stars.",
+  "/library": "Pick a glowing book!",
+  "/cinema": "Tear your ticket, then choose a seat.",
+  "/listening-deck": "Choose a song to open the player.",
+  "/contact": "Write a letter. I’ll watch it fly.",
+};
 
 export default function Space() {
+  const path = usePathname();
   const canvas = useRef<HTMLCanvasElement>(null);
-  const comet = useRef<HTMLDivElement>(null);
-  const [fact, setFact] = useState(-1);
-  const [dents, setDents] = useState<{ id: number; x: number; y: number }[]>([]);
+  const comet = useRef<HTMLSpanElement>(null);
+  const pip = useRef<HTMLButtonElement>(null);
+  const drag = useRef<{ x: number; y: number } | null>(null);
+  const [found, setFound] = useState<number[]>([]);
+  const [open, setOpen] = useState(-1);
+  const [talk, setTalk] = useState(true);
+
+  useEffect(() => setTalk(true), [path]);
 
   useEffect(() => {
     const draw = () => {
@@ -19,33 +41,70 @@ export default function Space() {
       for (let i = 0; i < 900; i++) {
         g.fillStyle = ["#fff", "#bcd8ff", "#ffd9a0"][i % 3];
         g.globalAlpha = Math.random();
-        g.fillRect(Math.random() * c.width, Math.random() * c.height, i % 40 ? 1 : 2.5, i % 40 ? 1 : 2.5);
+        const s = i % 40 ? 1 : 2.5;
+        g.fillRect(Math.random() * c.width, Math.random() * c.height, s, s);
       }
     };
-    const move = (e: PointerEvent) => { if (comet.current) comet.current.style.transform = `translate(${e.clientX}px,${e.clientY}px)`; };
-    const press = (e: PointerEvent) => setDents((d) => [...d.slice(-4), { id: Date.now(), x: e.clientX, y: e.clientY }]);
+    let last = 0;
+    const move = (e: globalThis.PointerEvent) => {
+      if (comet.current) comet.current.style.translate = `${e.clientX}px ${e.clientY}px`;
+      pip.current?.querySelectorAll<HTMLElement>(".pupil").forEach((p) => {
+        const r = p.parentElement!.getBoundingClientRect();
+        const a = Math.atan2(e.clientY - r.y, e.clientX - r.x);
+        p.style.translate = `${Math.cos(a) * 3}px ${Math.sin(a) * 3}px`;
+      });
+      if (e.pointerType !== "mouse" || e.timeStamp - last < 60 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      last = e.timeStamp;
+      const dust = document.createElement("i");
+      dust.className = "dust";
+      dust.style.left = `${e.clientX}px`; dust.style.top = `${e.clientY}px`;
+      dust.onanimationend = () => dust.remove();
+      document.body.appendChild(dust);
+    };
+    const press = (e: globalThis.PointerEvent) => {
+      const dent = document.createElement("i");
+      dent.className = "dent";
+      dent.style.left = `${e.clientX}px`; dent.style.top = `${e.clientY}px`;
+      dent.onanimationend = () => dent.remove();
+      document.body.appendChild(dent);
+    };
     draw();
     addEventListener("resize", draw); addEventListener("pointermove", move); addEventListener("pointerdown", press);
     return () => { removeEventListener("resize", draw); removeEventListener("pointermove", move); removeEventListener("pointerdown", press); };
   }, []);
 
+  const hold = (e: Press<HTMLButtonElement>) => {
+    const el = e.currentTarget;
+    el.setPointerCapture(e.pointerId);
+    drag.current = { x: e.clientX - el.offsetLeft, y: e.clientY - el.offsetTop };
+  };
+  const haul = (e: Press<HTMLButtonElement>) => {
+    if (!drag.current) return;
+    const s = e.currentTarget.style;
+    s.left = `${e.clientX - drag.current.x}px`; s.top = `${e.clientY - drag.current.y}px`; s.right = s.bottom = "auto";
+  };
+
   return (
     <>
       <canvas ref={canvas} className="pointer-events-none fixed inset-0 -z-10" aria-hidden="true" />
       {spots.map(([left, top], i) => (
-        <button key={i} className="star" style={{ left, top }} onClick={() => setFact(i)} aria-label="Open a secret star">✦</button>
+        <button key={i} className="star" style={{ left, top }} onClick={() => { setOpen(i); setFound((f) => f.includes(i) ? f : [...f, i]); }} aria-label={`Open achievement star ${i + 1}`}>{found.includes(i) ? "★" : "✦"}</button>
       ))}
-      {fact >= 0 && (
-        <div role="status" className="enter fixed bottom-6 left-6 z-40 max-w-xs rounded-3xl rounded-bl-none bg-cream p-4 text-navy">
-          <p>{facts[fact]}</p>
-          {fact === 4 && <Link href="/contact" className="block underline">Send a message</Link>}
-          <button onClick={() => setFact(-1)} className="mt-2 text-sm underline">Close</button>
+      {open >= 0 && (
+        <div key={open} role="status" className="enter fixed bottom-6 left-4 z-40 max-w-xs rounded-3xl rounded-bl-none bg-cream p-4 text-navy">
+          <p>{wins[open]}</p>
+          <p className="text-sm">{found.length === wins.length ? "You found every star! ✨" : `${found.length} of ${wins.length} stars found`}</p>
+          <button onClick={() => setOpen(-1)} className="text-sm underline">Close</button>
         </div>
       )}
-      {dents.map((d) => <span key={d.id} className="dent" style={{ left: d.x, top: d.y }} />)}
-      <div ref={comet} className="pointer-events-none fixed left-0 top-0 z-[70] hidden [@media(pointer:fine)]:block" style={{ transition: "transform .08s ease-out" }}>
-        <span className="absolute -left-2 -top-2 h-4 w-4 rounded-full bg-[#ffd58a] shadow-[0_0_18px_8px_#ff7a3d88]" />
-      </div>
+      <button ref={pip} className="pip" onPointerDown={hold} onPointerMove={haul} onPointerUp={() => (drag.current = null)} onPointerCancel={() => (drag.current = null)} onClick={() => setTalk((t) => !t)} aria-label="Pip, your guide. Drag or tap.">
+        {talk && <span className="bubble">{lines[path] ?? "Look around, there’s lots to find!"}</span>}
+        <span className="face"><span className="eye"><span className="pupil" /></span><span className="eye"><span className="pupil" /></span><span className="smile" /></span>
+      </button>
+      {path !== "/" && (
+        <Link href="/" className="rocket" aria-label="Back to orbit"><span aria-hidden="true">🚀</span><small>to orbit</small></Link>
+      )}
+      <span ref={comet} className="comet" aria-hidden="true" />
     </>
   );
 }

@@ -1,41 +1,46 @@
 "use client";
-import Link from "next/link";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 
-const EMAIL = "priscillanatallinagunad@gmail.com";
+// Paste the access key from web3forms.com between the quotes
+const KEY = "";
 
 export default function Contact() {
-  const [message, setMessage] = useState("");
-  const [sent, setSent] = useState(false);
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
 
-  const send = () => {
-    setSent(true);
-    window.location.href = `mailto:${EMAIL}?subject=Transmission from Perihelion&body=${encodeURIComponent(message)}`;
+  const send = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.currentTarget));
+    setState("sending");
+    try {
+      const res = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ ...data, access_key: KEY, subject: "A letter from Perihelion" }),
+      });
+      setState((await res.json()).success ? "sent" : "failed");
+    } catch {
+      setState("failed");
+    }
   };
 
+  const field = "w-full border-b-2 border-dashed border-[#8a6a3a] bg-transparent p-2";
   return (
-    <main className="mx-auto max-w-xl p-6 text-center">
-      <Link href="/" className="underline">Back to orbit</Link>
-      <h1 className="mt-6 text-4xl">Transmission</h1>
-      <textarea
-        value={message}
-        onChange={(e) => setMessage(e.target.value)}
-        maxLength={1000}
-        rows={6}
-        aria-label="Your message"
-        placeholder="Write your message"
-        className="mt-6 w-full rounded bg-cream p-3 text-navy"
-      />
-      <div className="mt-4 flex h-10 items-center justify-center gap-1" aria-hidden="true">
-        {Array.from({ length: 30 }, (_, i) => (
-          <span key={i} className={`w-1 rounded bg-signal ${sent ? "animate-pulse" : ""}`} style={{ height: `${20 + ((i * 37) % 80)}%`, animationDelay: `${i * 0.05}s` }} />
-        ))}
-      </div>
-      <button onClick={send} disabled={!message.trim()} className="mt-4 rounded bg-signal px-6 py-3 text-navy disabled:opacity-50">
-        Send transmission
-      </button>
-      {sent && <p className="mt-3">Your email app should open. Press send there to finish.</p>}
-      <p className="mt-6 text-sm">Or write to {EMAIL}</p>
+    <main className="mx-auto max-w-lg px-4 py-24">
+      <h1 className="text-center text-6xl">Send me a letter</h1>
+      {state === "sent" ? (
+        <div className="text-center"><p className="flyaway text-8xl" aria-hidden="true">✉️</p><p role="status">Your letter is on its way. Thank you!</p></div>
+      ) : (
+        <form onSubmit={send} className="letter mt-6">
+          <span className="stamp" aria-hidden="true">✶<br />orbit post</span>
+          <label className="block">Your name<input name="name" required maxLength={60} className={field} /></label>
+          <label className="mt-4 block">Your email<input name="email" type="email" required className={field} /></label>
+          <label className="mt-4 block">Your message<textarea name="message" required rows={5} maxLength={1000} className={field} /></label>
+          <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} />
+          <button disabled={!KEY || state === "sending"} className="seal">{state === "sending" ? "Sending…" : "Seal and send"}</button>
+          {!KEY && <p>The mailbox is not connected yet.</p>}
+          {state === "failed" && <p role="alert">That didn’t send. Please try again.</p>}
+        </form>
+      )}
     </main>
   );
 }

@@ -1,0 +1,21 @@
+main a[href="/"]{display:none}
+.rocket{position:fixed;top:12px;left:12px;z-index:45;display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3cf,#ffb04d 60%,#f0641e);color:#3b1605;font-size:26px;box-shadow:0 0 22px #ff9a3d99;transition:scale .2s cubic-bezier(.23,1,.32,1),rotate .2s cubic-bezier(.23,1,.32,1)}
+.rocket small{font-size:12px;margin-top:-14px}
+.rocket:hover{scale:1.08;rotate:-8deg}.rocket:active{scale:.97}
+.pip{position:fixed;right:16px;bottom:72px;z-index:45;touch-action:none}
+.pip:hover{scale:1}.pip:active{scale:.97}
+.face{position:relative;display:flex;justify-content:center;gap:8px;width:66px;height:60px;padding-top:17px;border-radius:50% 50% 46% 54%;background:radial-gradient(circle at 35% 30%,#fff,#cdbdff 60%,#8f7ad8);box-shadow:0 0 20px #b9a7ff99;animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{translate:0 -8px}}
+.eye{width:14px;height:16px;border-radius:50%;background:#fff;display:grid;place-content:center}
+.pupil{display:block;width:8px;height:8px;border-radius:50%;background:#1b2a4a}
+.smile{position:absolute;bottom:10px;width:16px;height:8px;border-bottom:3px solid #1b2a4a;border-radius:0 0 16px 16px}
+.bubble{position:absolute;right:20px;bottom:74px;width:190px;padding:10px;border-radius:20px 20px 4px 20px;background:#f4efe6;color:#1b2a4a;font-size:14px}
+.comet{position:fixed;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:#ffd58a;box-shadow:0 0 16px 6px #ff7a3d88;pointer-events:none;z-index:70}
+.dust{position:fixed;width:5px;height:5px;border-radius:50%;background:#ffe7b8;pointer-events:none;z-index:65;animation:dust .7s ease-out forwards}
+@keyframes dust{to{transform:translateY(22px) scale(0);opacity:0}}
+.letter{position:relative;padding:28px;background:#f4efe6;color:#1b2a4a;rotate:-.6deg;border:10px solid transparent;border-image:repeating-linear-gradient(45deg,#c8553d 0 12px,#f4efe6 12px 24px,#27508c 24px 36px,#f4efe6 36px 48px) 10}
+.stamp{position:absolute;right:14px;top:8px;padding:4px 8px;border:2px dotted #c8553d;color:#c8553d;font-size:11px;text-align:center;rotate:8deg}
+.seal{display:block;margin:20px auto 0;padding:14px 24px;border-radius:50px;background:#a3262f;color:#fff}
+.flyaway{animation:flyaway 2s cubic-bezier(.77,0,.175,1) forwards}
+@keyframes flyaway{to{translate:40vw -50vh;rotate:25deg;scale:.3;opacity:0}}
+@media(pointer:coarse){.comet{display:none}}

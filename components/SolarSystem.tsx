@@ -12,9 +12,8 @@ function skin(seed: number, freq: string, dark: string, light: string) {
 }
 
 const planets = [
-  { name: "Observatory", note: "look up", href: "/worlds/observatory", size: 84, orbit: 0.23, speed: 0.11, start: 3.6, tex: skin(4, "0.008 0.06", "#2a4f8f", "#cfe6ff") },
-  { name: "Studio", note: "make things", href: "/worlds/studio", size: 96, orbit: 0.31, speed: 0.08, start: 0.4, tex: skin(9, "0.006 0.05", "#6b4a86", "#f3d6b0"), ring: true },
-  { name: "Flight Log", note: "where I’ve been", href: "/cv", size: 74, orbit: 0.38, speed: 0.06, start: 2.1, tex: skin(17, "0.03", "#5c4436", "#e2b98c") },
+  { name: "Studio", note: "make things", href: "/worlds/studio", size: 96, orbit: 0.25, speed: 0.08, start: 0.4, tex: skin(9, "0.006 0.05", "#6b4a86", "#f3d6b0"), ring: true },
+  { name: "Flight Log", note: "where I’ve been", href: "/cv", size: 74, orbit: 0.35, speed: 0.06, start: 2.1, tex: skin(17, "0.03", "#5c4436", "#e2b98c") },
   { name: "Contact", note: "say hello", href: "/contact", size: 78, orbit: 0.45, speed: 0.045, start: 5.3, tex: skin(23, "0.016", "#14508c", "#8fd0a0"), moon: true },
 ];
 
