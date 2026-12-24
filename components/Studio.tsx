@@ -1,13 +1,17 @@
 import Link from "next/link";
 
-const doors = [["Screening Room", "/screening-room", "What I watch"], ["Listening Deck", "/listening-deck", "What I play"], ["Cinema", "/cinema", "What I make"], ["Library", "/library", "What I build"]];
+const rooms = [
+  ["Screening Room", "/screening-room", "jupitermap"], ["Listening Deck", "/listening-deck", "marsmap1k"],
+  ["The Picture House", "/cinema", "sunmap"], ["The Library", "/library", "earthmap1k"],
+] as const;
 
 export default function Studio() {
   return (
-    <div className="mt-8 divide-y divide-[#B9A7FF55] border-y border-[#B9A7FF55]">
-      {doors.map(([name, href, text]) => (
-        <Link key={href} href={href} className="flex items-baseline justify-between gap-4 px-2 py-5 hover:bg-[#B9A7FF22]">
-          <span className="text-2xl">{name}</span><span>{text}</span>
+    <div className="relative left-1/2 mt-8 grid w-[min(94vw,960px)] -translate-x-1/2 gap-12 sm:grid-cols-2">
+      {rooms.map(([name, href, key]) => (
+        <Link key={href} href={href} className="card">
+          <span className="cover" style={{ backgroundImage: `url(/photos/${href.slice(1)}.jpg), url(/art/${key}.jpg)` }} />
+          <span className="script">{name}</span>
         </Link>
       ))}
     </div>

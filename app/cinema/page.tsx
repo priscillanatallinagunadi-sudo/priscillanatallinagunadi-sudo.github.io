@@ -9,6 +9,7 @@ export default function Cinema() {
   const [seat, setSeat] = useState("");
   const [ticket, setTicket] = useState(false);
   const [n, setN] = useState(0);
+  const [torn, setTorn] = useState(false);
   const film = reels[n];
   const turn = (d: number) => setN((n + d + reels.length) % reels.length);
   return (
@@ -16,10 +17,9 @@ export default function Cinema() {
       <Link href="/" className="underline">Back to orbit</Link>
       <h1 className="my-3 text-4xl">The Perihelion Picture House</h1>
       {!ticket ? (
-        <button onClick={() => setTicket(true)} className="fly mx-auto mt-10 flex border-y-4 border-double border-[#7a1f2b] bg-[#e9d3a1] text-[#5a161f] shadow-2xl" style={{ fontFamily: "var(--serif)" }}>
-          <span className="border-r-2 border-dashed border-[#7a1f2b] p-4 [writing-mode:vertical-rl]">No. 002026</span>
-          <span className="px-10 py-6"><span className="block">Perihelion Picture House</span><span className="my-2 block text-4xl">ADMIT ONE</span><span className="block">Tear here to enter</span></span>
-          <span className="border-l-2 border-dashed border-[#7a1f2b] p-4 [writing-mode:vertical-rl]">25 cents</span>
+        <button onClick={() => { setTorn(true); setTimeout(() => setTicket(true), 1500); }} disabled={torn} aria-label="Tear the ticket" className={`ticket ${torn ? "torn" : ""}`}>
+          <span className="half main"><small>Perihelion Picture House</small><b>Admit One</b><span>★★★★☆ one night only</span></span>
+          <span className="half stub"><b>№ 26</b><small>tear here ✂</small></span>
         </button>
       ) : (
         <>

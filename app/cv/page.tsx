@@ -2,32 +2,66 @@
 import Link from "next/link";
 import { useState } from "react";
 
-const log = [
-  [2026, "Research", "Blue carbon research, Lumiere Research Scholar Program"],
-  [2026, "Science", "Perfect score, Hong Kong International Science Olympiad"],
-  [2026, "Writing", "High Honors, Lumiere Essay Contest"],
-  [2026, "Diplomacy", "Most Outstanding Delegate, SISKG NEJ MUN"],
-  [2026, "School", "Joined Sinarmas World Academy"],
-  [2025, "Leadership", "Began leading the Robotics and Literature clubs"],
-  [2025, "Writing", "Merit, Foyle Young Poets Award"],
-  [2024, "School", "Joined IPEKA BSD"],
-] as const;
-const kinds = ["All", ...new Set(log.map((x) => x[1]))];
+const frames = [["2024", "New school"], ["2025", "Robotics"], ["2025", "Poetry"], ["2026", "Olympiads"], ["2026", "Mangroves"], ["2026", "Looking up"]];
+
+const reel = [
+  ["2024", "✎", "New chapter", "I joined IPEKA BSD."],
+  ["2025", "⚙", "Robots", "I began leading the Robotics Club."],
+  ["2025", "✒", "A poem", "Merit, Foyle Young Poets Award."],
+  ["2026", "⚗", "Perfect score", "Hong Kong International Science Olympiad."],
+  ["2026", "❦", "Mangroves", "Started blue carbon research with Lumiere."],
+  ["2026", "⚑", "Delegate", "Most Outstanding Delegate, SISKG NEJ MUN."],
+  ["2026", "♬", "On stage", "Best Director at IPEKA BSD."],
+  ["2026", "✈", "Next stop", "I joined Sinarmas World Academy."],
+];
 
 export default function FlightLog() {
-  const [kind, setKind] = useState("All");
+  const [turn, setTurn] = useState(0);
+  const click = () => {
+    const ctx = new AudioContext();
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.type = "square"; osc.frequency.value = 140;
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.07);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + 0.08);
+    osc.onended = () => ctx.close();
+  };
+  const spin = (to: number) => { click(); setTurn(to); };
+  const n = ((turn % 8) + 8) % 8;
+  const [year, , title, text] = reel[n];
   return (
-    <main className="mx-auto max-w-2xl p-6">
-      <Link href="/" className="underline">Back to orbit</Link>
-      <h1 className="mt-6 text-4xl">Flight Log</h1>
-      <div className="mt-4 flex flex-wrap gap-2">
-        {kinds.map((k) => <button key={k} onClick={() => setKind(k)} aria-pressed={kind === k} className={`rounded-full border border-cream px-4 py-1 ${kind === k ? "bg-signal text-navy" : ""}`}>{k}</button>)}
+    <main className="mx-auto max-w-3xl px-4 pb-16 pt-24 text-center">
+      <h1 className="text-7xl">Flight Deluxe</h1>
+      <p className="text-xl">Disc 1. Click a window or turn the reel.</p>
+      <div className="relative mx-auto mt-6 aspect-square w-[min(92vw,560px)]">
+        <div className="reel" style={{ rotate: `${-turn * 45}deg` }}>
+          {reel.map(([y, icon, name], i) => (
+            <button key={name} aria-label={`${name}, ${y}`} onClick={() => spin(turn + (((i - n + 12) % 8) - 4))} className="window" style={{ transform: `rotate(${i * 45}deg) translateY(calc(min(92vw,560px) * -0.37))`, backgroundImage: `url(/photos/flight-${i + 1}.jpg), url(/art/marsmap1k.jpg)` }}>{icon}</button>
+          ))}
+        </div>
+        <div key={n} className="viewer" role="status">
+          <span className="text-lg">{year}</span>
+          <b>{title}</b>
+          <span>{text}</span>
+        </div>
+        <span className="pointer" aria-hidden="true">▼</span>
       </div>
-      <ol className="mt-8 border-l-2 border-dashed border-cream">
-        {log.filter((x) => kind === "All" || x[1] === kind).map(([year, k, text]) => (
-          <li key={text} className="enter relative mb-6 pl-6"><span className="absolute -left-[9px] top-1 h-4 w-4 rounded-full bg-signal" /><b>{year}, {k}</b><p>{text}</p></li>
+      <div className="mt-6 flex justify-center gap-4">
+        <button className="oval" onClick={() => spin(turn - 1)}>← rewind</button>
+        <button className="oval" onClick={() => spin(turn + 1)}>next slide →</button>
+      </div>
+      <h2 className="mt-16 text-5xl">My year in frames</h2>
+      <p>Scroll or swipe sideways.</p>
+      <div className="strip" tabIndex={0}>
+        {frames.map(([year, name], i) => (
+          <figure key={name}>
+            <div style={{ backgroundImage: `url(/photos/strip-${i + 1}.jpg)` }} />
+            <figcaption>{year} · {name}</figcaption>
+          </figure>
         ))}
-      </ol>
+      </div>
+      <Link href="/newspaper" className="oval mt-10 inline-block">Read the research newspaper</Link>
     </main>
   );
 }

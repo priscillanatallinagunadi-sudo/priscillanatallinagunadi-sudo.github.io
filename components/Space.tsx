@@ -102,7 +102,7 @@ export default function Space() {
         <span className="face"><span className="eye"><span className="pupil" /></span><span className="eye"><span className="pupil" /></span><span className="smile" /></span>
       </button>
       {path !== "/" && (
-        <Link href="/" className="rocket" aria-label="Back to orbit"><span aria-hidden="true">🚀</span><small>to orbit</small></Link>
+        <Link href="/" className="rocket" aria-label="Back to orbit"><svg viewBox="0 0 40 40" width="42" height="42" aria-hidden="true" className="ship"><path d="M20 2c8 6 9 16 6 26H14C11 18 12 8 20 2z" fill="#f4efe6" stroke="#3b1605" strokeWidth="1.5"/><circle cx="20" cy="15" r="4" fill="#8fb8ff" stroke="#3b1605"/><path d="M14 22l-7 10 8-3M26 22l7 10-8-3" fill="#a3262f"/><path className="flame" d="M16 29q4 12 8 0z" fill="#ffd58a"/></svg></Link>
       )}
       <span ref={comet} className="comet" aria-hidden="true" />
     </>
